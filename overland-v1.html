@@ -1,0 +1,366 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Overland Prototype v1</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: an iPhone 15-sized frame (393×852) with iOS conventions (status bar, Dynamic Island, grouped cards on system grey, tab bar, home indicator). Tester brief sits beside it on wide screens. */
+:root {
+  --bg: #e9ecea; --group: #f2f2f7; --card: #ffffff; --ink: #1c1c1e; --muted: #6e6e73; --line: #d8d8dc; --fill: #e9e9ee;
+  --accent: #1f7a5a; --accent-ink: #ffffff; --warn: #8a5200; --warn-bg: #fff3dc; --bezel: #1a1a1c;
+  --app: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", system-ui, sans-serif;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0f1211; --group: #000000; --card: #1c1c1e; --ink: #f2f2f7; --muted: #98989f; --line: #38383a; --fill: #2c2c2e;
+  --accent: #4cc79a; --accent-ink: #062117; --warn: #f2b45c; --warn-bg: #2f240f; --bezel: #3a3a3c; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0f1211; --group: #000000; --card: #1c1c1e; --ink: #f2f2f7; --muted: #98989f; --line: #38383a; --fill: #2c2c2e;
+  --accent: #4cc79a; --accent-ink: #062117; --warn: #f2b45c; --warn-bg: #2f240f; --bezel: #3a3a3c; color-scheme: dark }
+
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.45;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px; }
+.wrap { display: flex; gap: 48px; justify-content: center; align-items: flex-start; flex-wrap: wrap; }
+.phone { padding: 12px; background: var(--bezel); border-radius: 64px; box-shadow: 0 0 0 2px #6b6b70, 0 24px 60px rgb(0 0 0 / .25); max-width: 100%; }
+.device { width: 393px; max-width: 100%; height: 852px; flex: none; background: var(--group);
+  border-radius: 52px; overflow: hidden; display: flex; flex-direction: column; position: relative; font-family: var(--app); font-size: 16px; }
+.status { height: 54px; flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 34px 0 44px; font: 600 16px var(--app); position: relative; }
+.island { position: absolute; top: 11px; left: 50%; transform: translateX(-50%); width: 124px; height: 36px; border-radius: 20px; background: #000; }
+.icons { display: flex; gap: 6px; align-items: center; }
+.icons svg { fill: var(--ink); }
+.app { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.notice { align-self: center; background: var(--warn-bg); color: var(--warn); font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 999px; margin: 2px 0 4px; }
+.top { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 4px 8px 8px; min-height: 44px; }
+.top h1 { font: 600 17px var(--app); margin: 0; text-align: center; grid-column: 2; }
+.top.large { display: block; padding: 4px 20px 6px; }
+.top.large h1 { font-size: 34px; font-weight: 700; text-align: left; letter-spacing: -.01em; }
+.back { grid-column: 1; justify-self: start; border: 0; background: none; color: var(--accent); font: 400 17px var(--app); cursor: pointer; padding: 6px 8px; display: flex; align-items: center; gap: 2px; }
+.back span { font-size: 28px; line-height: 0; margin-top: -3px; }
+.screen { flex: 1; overflow-y: auto; padding: 8px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.foot { padding: 10px 16px; display: flex; gap: 10px; align-items: center; background: var(--group); }
+.btn { flex: 1; background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 14px; padding: 15px; font: 600 17px var(--app); cursor: pointer; }
+.screen .btn { flex: none; }
+.btn.ghost { background: var(--card); color: var(--accent); }
+button:focus-visible, input:focus-visible, .card:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.label { font-size: 13px; text-transform: uppercase; letter-spacing: .02em; color: var(--muted); font-weight: 400; padding-left: 4px; }
+.form { background: var(--card); border-radius: 12px; overflow: hidden; }
+.field { padding: 10px 16px; display: flex; flex-direction: column; gap: 1px; background: var(--card); }
+.field + .field { border-top: .5px solid var(--line); margin-left: 16px; padding-left: 0; }
+.field input { border: 0; background: transparent; color: var(--ink); font: 400 17px var(--app); padding: 0; width: 100%; }
+.field .label { padding: 0; font-size: 12px; }
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; background: var(--fill); padding: 2px; border-radius: 9px; }
+.seg button { border: 0; background: transparent; color: var(--ink); padding: 7px 4px; border-radius: 7px; font: 500 13px var(--app); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--card); box-shadow: 0 3px 8px rgb(0 0 0 / .12), 0 0 1px rgb(0 0 0 / .1); font-weight: 600; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; padding: 0 4px; }
+.card { border: 0; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; background: var(--card); text-align: left; color: var(--ink); font: inherit; }
+.card:active { opacity: .7; }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.big { font: 700 22px var(--app); font-variant-numeric: tabular-nums; }
+.tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--fill); white-space: nowrap; }
+.tag.good { background: var(--accent); color: var(--accent-ink); }
+.modes { display: flex; gap: 6px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.co2 { display: grid; grid-template-columns: 62px 1fr 54px; gap: 8px; align-items: center; font-size: 13px; font-variant-numeric: tabular-nums; }
+.bar { height: 6px; border-radius: 3px; background: var(--fill); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.bar i.fly { background: var(--muted); }
+.legs { display: flex; flex-direction: column; background: var(--card); border-radius: 14px; padding: 14px 16px 0; }
+.leg { display: grid; grid-template-columns: 48px 16px 1fr; gap: 10px; }
+.time { font-weight: 600; font-variant-numeric: tabular-nums; font-size: 15px; }
+.rail { display: flex; flex-direction: column; align-items: center; }
+.dot { width: 12px; height: 12px; border-radius: 50%; border: 2.5px solid var(--accent); background: var(--card); margin-top: 4px; }
+.line { flex: 1; width: 3px; background: var(--accent); min-height: 30px; }
+.line.walk { background: repeating-linear-gradient(var(--muted) 0 4px, transparent 4px 8px); width: 2px; }
+.stop { padding-bottom: 14px; }
+.stop b { display: block; font-weight: 600; }
+.stop small { color: var(--muted); font-size: 13px; }
+.transfer { border-radius: 10px; padding: 10px 12px; font-size: 14px; margin: 0 0 14px; background: var(--group); }
+.transfer summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.transfer p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.callout { background: var(--warn-bg); color: var(--ink); padding: 12px 14px; font-size: 14px; border-radius: 14px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; }
+.chips button { border: 0; background: var(--card); color: var(--ink); border-radius: 999px; padding: 8px 16px; font: 500 15px var(--app); cursor: pointer; }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.day { font: 700 20px var(--app); margin: 6px 0 -4px; padding-left: 4px; }
+.box { background: var(--card); border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+.box ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.tabs { display: flex; gap: 2px; background: var(--fill); padding: 2px; border-radius: 9px; }
+.tabs button { flex: 1; border: 0; background: transparent; color: var(--ink); border-radius: 7px; padding: 7px 4px; font: 500 13px var(--app); cursor: pointer; }
+.tabs button[aria-pressed="true"] { background: var(--card); box-shadow: 0 3px 8px rgb(0 0 0 / .12); font-weight: 600; }
+.coach { display: grid; grid-template-columns: repeat(2, 1fr) 18px repeat(2, 1fr); gap: 8px; padding: 16px; background: var(--card); border-radius: 22px; }
+.seat { aspect-ratio: 1; max-width: 100%; border-radius: 9px 9px 6px 6px; border: 0; background: var(--fill); color: var(--muted); font: 600 12px var(--app); cursor: pointer; }
+.seat[disabled] { background: repeating-linear-gradient(45deg, var(--line) 0 3px, transparent 3px 7px); cursor: not-allowed; color: transparent; }
+.seat[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.aisle { font-size: 0; }
+.sum { font-size: 15px; }
+.sum .row span:last-child { font-variant-numeric: tabular-nums; }
+.total { border-top: .5px solid var(--line); padding-top: 8px; font-weight: 600; }
+.done { text-align: center; align-items: center; justify-content: center; }
+.done .tick { width: 72px; height: 72px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 34px; }
+.tabbar { flex: none; display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 8px 30px; background: var(--card); border-top: .5px solid var(--line); }
+.tabbar button { border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 2px; font: 500 10px var(--app); color: var(--muted); cursor: pointer; padding: 2px; }
+.tabbar button[aria-current="page"] { color: var(--accent); }
+.tabbar svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.homebar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); width: 134px; height: 5px; border-radius: 3px; background: var(--ink); }
+.toast { position: absolute; bottom: 100px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--card); font-size: 13px; padding: 8px 14px; border-radius: 999px; white-space: nowrap; }
+.brief { width: 340px; max-width: 100%; display: flex; flex-direction: column; gap: 16px; padding-top: 24px; }
+.brief .label { padding: 0; font-size: 11px; letter-spacing: .08em; font-weight: 600; }
+.brief h2 { font-family: var(--display); font-size: 26px; margin: 0; text-wrap: balance; }
+.brief h3 { font-family: var(--display); font-size: 15px; margin: 0 0 6px; }
+.brief ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.brief p { margin: 0; font-size: 14px; color: var(--muted); max-width: 60ch; }
+.jump { display: flex; flex-wrap: wrap; gap: 6px; }
+.jump button { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 8px; padding: 6px 10px; font: 500 12px var(--body); cursor: pointer; }
+.jump button[aria-current="true"] { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+@media (max-width: 460px) {
+  body { padding-block: 0; }
+  .phone { padding: 0; background: none; box-shadow: none; border-radius: 0; margin-inline: -16px; width: calc(100% + 32px); max-width: none; }
+  .device { border-radius: 0; width: 100%; height: 100vh; height: 100dvh; max-height: none; min-height: 0; }
+  .status, .homebar { display: none; }
+  .tabbar { padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (prefers-reduced-motion: no-preference) { .screen { animation: in .2s ease-out; } @keyframes in { from { transform: translateX(12px); } } }
+</style>
+
+<div class="wrap">
+  <div class="phone"><div class="device">
+    <div class="status" aria-hidden="true"><span>9:41</span><span class="island"></span><span class="icons">
+      <svg width="18" height="12" viewBox="0 0 18 12"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12"><path d="M8 2.2c2.4 0 4.6.9 6.2 2.5l1.3-1.3A10.6 10.6 0 0 0 8 .3 10.6 10.6 0 0 0 .5 3.4l1.3 1.3A8.7 8.7 0 0 1 8 2.2Zm0 3.7c1.4 0 2.7.5 3.6 1.4l1.3-1.3a7 7 0 0 0-9.8 0l1.3 1.3c.9-.9 2.2-1.4 3.6-1.4Zm0 3.6c-.5 0-.9.2-1.2.5L8 11.2l1.2-1.2c-.3-.3-.7-.5-1.2-.5Z"/></svg>
+      <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="20" height="9" rx="2"/><rect x="24.5" y="4.5" width="1.5" height="4" rx=".75" opacity=".4"/></svg>
+    </span></div>
+    <div class="app" id="device" aria-live="polite"></div>
+    <nav class="tabbar" aria-label="App sections">
+      <button data-go="search" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="10" r="3"/><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11Z"/></svg>Plan</button>
+      <button data-act="soon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="15" rx="3"/><path d="M5 12h14M9 21l1.5-3M15 21l-1.5-3"/><circle cx="9" cy="15" r=".6"/><circle cx="15" cy="15" r=".6"/></svg>Trips</button>
+      <button data-act="soon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-6-4-6 4Z"/></svg>Saved</button>
+      <button data-act="soon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Profile</button>
+    </nav>
+    <div class="homebar" aria-hidden="true"></div>
+  </div></div>
+
+  <aside class="brief">
+    <div class="label">Prototype v1 · for user testing</div>
+    <h2>Overland: realistic train, coach and ferry trips across Europe</h2>
+    <p>Example journey: London to Lausanne. All times, prices and CO₂ figures are illustrative, not live data.</p>
+    <div>
+      <h3>Tasks for testers</h3>
+      <ol>
+        <li>Find the greenest way to get to Lausanne on Friday.</li>
+        <li>Open the fastest train route. Would you trust the change in Paris? Why?</li>
+        <li>Change the trip so you stay a night on the way.</li>
+        <li>Pick a window seat on every train and get to checkout.</li>
+      </ol>
+    </div>
+    <div>
+      <h3>Afterwards, ask</h3>
+      <p>What was confusing? What's missing? Would you use this instead of flying?</p>
+    </div>
+    <div>
+      <h3>Jump to a screen</h3>
+      <div class="jump" id="jump"></div>
+    </div>
+  </aside>
+</div>
+
+<script>
+const S = { mode: 'green', route: 'direct', stop: 'paris', leg: 0, seats: {} };
+
+const ROUTES = {
+  direct:  { name: 'Train via Paris', time: '8h 06m', changes: 1, price: 189, co2: 9,  modes: ['Eurostar', 'TGV Lyria'], tag: 'Greenest' },
+  coach:   { name: 'Train + coach', time: '12h 29m', changes: 1, price: 118, co2: 14, modes: ['Eurostar', 'Coach'], tag: 'Cheapest' },
+  slow:    { name: 'Slow travel: 2 days', time: 'Fri–Sat', changes: 1, price: 176, co2: 9, modes: ['Eurostar', 'Night in Paris', 'TGV Lyria'], tag: 'Slow travel' },
+};
+const FLIGHT = { co2: 118 };
+
+const STOPS = {
+  paris: { city: 'Paris', arrive: '15:47', depart: '10:22', arriveL: '14:07', ideas: ['Walk the Canal Saint-Martin in the evening', 'Dinner near Gare de Lyon so the morning train is easy', 'Hotels within 10 min of your departure station'] },
+  lille: { city: 'Lille', arrive: '13:52', depart: '09:44', arriveL: '15:31', ideas: ['Vieux-Lille old town and Flemish food', 'Only 1h 22m from London', 'Changes at Paris on day 2 (75 min buffer)'] },
+  dijon: { city: 'Dijon', arrive: '18:05', depart: '11:58', arriveL: '14:12', ideas: ['Burgundy wine bars and the Owl Trail', 'Shorter second day', 'Breaks the Paris change into day 1'] },
+};
+
+const LEGS = {
+  direct: [
+    { from: 'London St Pancras', t1: '07:01', to: 'Paris Gare du Nord', t2: '10:20', op: 'Eurostar 9014 · 2h 19m' },
+    { from: 'Paris Gare de Lyon', t1: '12:22', to: 'Lausanne', t2: '16:07', op: 'TGV Lyria 9765 · 3h 45m' },
+  ],
+  coach: [
+    { from: 'London St Pancras', t1: '07:01', to: 'Paris Gare du Nord', t2: '10:20', op: 'Eurostar 9014 · 2h 19m' },
+    { from: 'Paris Bercy coach station', t1: '12:30', to: 'Lausanne', t2: '20:30', op: 'Coach · 8h 00m' },
+  ],
+};
+const XFER = {
+  direct: ['2h 02m to change in Paris', 'Gare du Nord → Gare de Lyon by RER D (about 15 min). We allow at least 60 min for any change between stations, plus check-in time for TGV Lyria.', 'We hid an earlier 11:22 connection. 62 minutes is too tight to cross Paris with luggage on a busy morning.'],
+  coach: ['2h 10m to change in Paris', 'Gare du Nord → Bercy by metro line 14 (about 25 min). Coaches board 15 min before departure.', 'Coach times can slip in traffic. We only show coaches with a later backup on the same day.'],
+};
+
+const SCREENS = ['search', 'results', 'journey', 'slow', 'seats', 'booked'];
+const LABELS = { search: '1 Search', results: '2 Routes', journey: '3 Journey', slow: '4 Slow travel', seats: '5 Seats', booked: '6 Booked' };
+let history = [];
+
+function go(name, push = true) {
+  if (!SCREENS.includes(name)) name = 'search';
+  const cur = location.hash.slice(1) || 'search';
+  if (push && cur !== name) history.push(cur);
+  if (location.hash.slice(1) !== name) location.hash = name; else render(name);
+}
+function back() { go(history.pop() || 'search', false); }
+addEventListener('hashchange', () => render(location.hash.slice(1)));
+
+function shell(title, body, foot = '', canBack = true) {
+  return `<div class="notice">Prototype · example data, not live times or prices</div>
+  <div class="top${canBack ? '' : ' large'}">${canBack ? '<button class="back" data-act="back"><span aria-hidden="true">‹</span>Back</button>' : ''}<h1>${title}</h1></div>
+  <div class="screen">${body}</div>${foot ? `<div class="foot">${foot}</div>` : ''}`;
+}
+function co2Row(label, kg, fly) {
+  return `<div class="co2"><span>${label}</span><div class="bar"><i class="${fly ? 'fly' : ''}" style="width:${Math.max(4, kg / FLIGHT.co2 * 100)}%"></i></div><span>${kg} kg</span></div>`;
+}
+
+const VIEWS = {
+  search: () => shell('Where to?', `
+    <div class="form">
+    <div class="field"><label class="label" for="from">From</label><input id="from" value="London"></div>
+    <div class="field"><label class="label" for="to">To</label><input id="to" value="Lausanne"></div>
+    <div class="field"><label class="label" for="date">Leave</label><input id="date" value="Fri 4 Dec, morning"></div>
+    </div>
+    <div><div class="label" style="margin-bottom:6px">What matters most?</div>
+      <div class="seg" role="group" aria-label="Priority">
+        ${[['fast', 'Fastest'], ['green', 'Greenest'], ['slow', 'Slow travel']].map(([k, l]) => `<button aria-pressed="${S.mode === k}" data-mode="${k}">${l}</button>`).join('')}
+      </div></div>
+    <p class="hint">${{ fast: 'Shortest door-to-door time, still with safe changes.', green: 'Lowest CO₂ first. We compare every route with flying.', slow: 'Split the trip over more than one day with a stopover.' }[S.mode]}</p>
+    <p class="hint">Trains, coaches, ferries and car shares. Every change has enough time built in.</p>`,
+    `<button class="btn" data-go="results">Find routes</button>`, false),
+
+  results: () => {
+    const order = { fast: ['direct', 'coach', 'slow'], green: ['direct', 'slow', 'coach'], slow: ['slow', 'direct', 'coach'] }[S.mode];
+    return shell('London → Lausanne', `
+      <div class="seg" role="group" aria-label="Sort">
+        ${[['fast', 'Fastest'], ['green', 'Greenest'], ['slow', 'Slow travel']].map(([k, l]) => `<button aria-pressed="${S.mode === k}" data-mode="${k}">${l}</button>`).join('')}
+      </div>
+      ${order.map(k => { const r = ROUTES[k]; return `
+        <button class="card" data-route="${k}">
+          <div class="row"><strong>${r.name}</strong><span class="tag ${k === order[0] ? 'good' : ''}">${r.tag}</span></div>
+          <div class="row"><span class="big">${r.time}</span><span class="big">£${r.price}</span></div>
+          <div class="modes">${r.modes.join(' → ')} · ${r.changes} change</div>
+          ${co2Row('This trip', r.co2)}
+        </button>`; }).join('')}
+      <div class="box">
+        <div class="label">Compared with flying</div>
+        ${co2Row('Flight', FLIGHT.co2, true)}
+        <p class="hint">Heathrow → Geneva, then train to Lausanne. About 5h 30m door to door once you add airport time.</p>
+      </div>`);
+  },
+
+  journey: () => {
+    const k = S.route === 'coach' ? 'coach' : 'direct', r = ROUTES[k], [a, b] = LEGS[k], x = XFER[k];
+    return shell(r.name, `
+      <div class="row"><span class="big">${r.time}</span><span class="big">£${r.price}</span></div>
+      <div class="modes">Fri 4 Dec · 1 change · ${r.co2} kg CO₂ (${Math.round(100 - r.co2 / FLIGHT.co2 * 100)}% less than flying)</div>
+      <div class="legs">
+        ${legHTML(a)}
+        <details class="transfer" open>
+          <summary>${x[0]}</summary>
+          <p>${x[1]}</p>
+        </details>
+        ${legHTML(b, true)}
+      </div>
+      <div class="callout">${x[2]}</div>
+      <button class="btn ghost" data-go="slow">Add a stopover instead</button>`,
+      `<button class="btn" data-go="seats">Choose seats</button>`);
+  },
+
+  slow: () => {
+    const s = STOPS[S.stop];
+    return shell('Slow travel', `
+      <p class="hint" style="margin:0">Break the journey and see somewhere on the way.</p>
+      <div><div class="label" style="margin-bottom:6px">Stay a night in</div>
+        <div class="chips" role="group" aria-label="Stopover city">
+          ${Object.entries(STOPS).map(([k, v]) => `<button aria-pressed="${S.stop === k}" data-stop="${k}">${v.city}</button>`).join('')}
+        </div></div>
+      <p class="day">Day 1 · Fri 4 Dec</p>
+      <div class="legs">${legHTML({ from: 'London St Pancras', t1: '12:31', to: s.city, t2: s.arrive, op: 'Eurostar' }, true)}</div>
+      <div class="box">
+        <div class="label">Evening in ${s.city}</div>
+        <ul>${s.ideas.map(i => `<li>${i}</li>`).join('')}</ul>
+      </div>
+      <p class="day">Day 2 · Sat 5 Dec</p>
+      <div class="legs">${legHTML({ from: s.city, t1: s.depart, to: 'Lausanne', t2: s.arriveL, op: 'TGV / TER' }, true)}</div>
+      <p class="hint">Same CO₂ as the direct train. Hotel not included in the price.</p>`,
+      `<button class="btn" data-act="pickslow">Use this plan · £176</button>`);
+  },
+
+  seats: () => {
+    const legs = { slow: ['Day 1 Eurostar', 'Day 2 TGV'], coach: ['Eurostar', 'Coach'], direct: ['Eurostar', 'TGV Lyria'] }[S.route];
+    const prices = { slow: [92, 84], coach: [92, 26], direct: [92, 97] }[S.route];
+    const taken = [[2, 5, 9, 14], [1, 6, 7, 12, 15]][S.leg];
+    const chosen = S.seats[S.leg];
+    let grid = '';
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+      if (c === 2) { grid += '<span class="aisle">aisle</span>'; continue; }
+      const n = r * 4 + (c > 2 ? c - 1 : c) + 1, win = c === 0 || c === 4;
+      grid += `<button class="seat" data-seat="${n}" aria-label="Seat ${n}${win ? ', window' : ', aisle'}" ${taken.includes(n) ? 'disabled' : ''} aria-pressed="${chosen === n}">${n}</button>`;
+    }
+    const done = legs.every((_, i) => S.seats[i]);
+    return shell('Pick your seats', `
+      <div class="tabs" role="group" aria-label="Journey leg">${legs.map((l, i) => `<button aria-pressed="${S.leg === i}" data-leg="${i}">${l}${S.seats[i] ? ' ✓' : ''}</button>`).join('')}</div>
+      <p class="hint" style="margin:0">Window seats are on the outside edges. Striped seats are taken.</p>
+      <div class="coach">${grid}</div>
+      <div class="sum box">
+        <div class="label">One basket, every operator</div>
+        ${legs.map((l, i) => `<div class="row"><span>${l}${S.seats[i] ? ` · seat ${S.seats[i]}` : ''}</span><span>£${prices[i]}</span></div>`).join('')}
+        <div class="row total"><span>Total</span><span>£${ROUTES[S.route].price}</span></div>
+      </div>`,
+      `<button class="btn" data-go="booked" ${done ? '' : 'disabled style="opacity:.5;cursor:not-allowed"'}>${done ? 'Book whole journey' : 'Pick a seat on each leg'}</button>`);
+  },
+
+  booked: () => shell('Booked', `
+    <div class="tick" aria-hidden="true">✓</div>
+    <div class="big">You're going to Lausanne</div>
+    <p class="hint">One itinerary, two tickets, all saved in the app. We'll tell you if any delay puts a change at risk.</p>
+    <div class="box" style="width:100%;text-align:left">
+      ${co2Row('Your trip', ROUTES[S.route].co2)}
+      ${co2Row('Flying', FLIGHT.co2, true)}
+      <p class="hint">About ${FLIGHT.co2 - ROUTES[S.route].co2} kg CO₂ saved (illustrative).</p>
+    </div>`,
+    `<button class="btn ghost" data-act="restart">Plan another trip</button>`, false).replace('class="screen"', 'class="screen done"'),
+};
+
+function legHTML(l, last) {
+  return `<div class="leg"><span class="time">${l.t1}</span><div class="rail"><span class="dot"></span><span class="line"></span></div><div class="stop"><b>${l.from}</b><small>${l.op}</small></div></div>
+  <div class="leg"><span class="time">${l.t2}</span><div class="rail"><span class="dot"></span>${last ? '' : '<span class="line walk"></span>'}</div><div class="stop"><b>${l.to}</b></div></div>`;
+}
+
+function render(name) {
+  if (!SCREENS.includes(name)) name = 'search';
+  const dev = document.getElementById('device');
+  dev.innerHTML = VIEWS[name]();
+  document.getElementById('jump').innerHTML = SCREENS.map(s => `<button data-go="${s}" aria-current="${s === name}">${LABELS[s]}</button>`).join('');
+  dev.querySelector('.screen').scrollTop = 0;
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('button'); if (!t || t.disabled) return;
+  const d = t.dataset;
+  if (d.act === 'back') return back();
+  if (d.act === 'soon') { const dv = document.querySelector('.device'), t = document.createElement('div'); t.className = 'toast'; t.textContent = 'Not part of this prototype'; dv.appendChild(t); setTimeout(() => t.remove(), 1600); return; }
+  if (d.act === 'restart') { S.seats = {}; S.leg = 0; history = []; return go('search', false); }
+  if (d.act === 'pickslow') { S.route = 'slow'; S.seats = {}; S.leg = 0; return go('seats'); }
+  if (d.mode) { S.mode = d.mode; return render(location.hash.slice(1) || 'search'); }
+  if (d.route) { S.route = d.route; S.seats = {}; S.leg = 0; return go(d.route === 'slow' ? 'slow' : 'journey'); }
+  if (d.stop) { S.stop = d.stop; return render('slow'); }
+  if (d.leg) { S.leg = +d.leg; return render('seats'); }
+  if (d.seat) { S.seats[S.leg] = +d.seat; if (S.leg === 0 && !S.seats[1]) S.leg = 1; return render('seats'); }
+  if (d.go) return go(d.go);
+});
+
+render(location.hash.slice(1) || 'search');
+
+// Scale the whole phone to fit short windows instead of squashing the screen.
+function fit() {
+  const ph = document.querySelector('.phone');
+  ph.style.zoom = innerWidth <= 460 ? '' : Math.min(1, (innerHeight - 48) / 876);
+}
+addEventListener('resize', fit); fit();
+</script>
+
+</body></html>
